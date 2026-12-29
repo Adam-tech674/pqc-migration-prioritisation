@@ -1,0 +1,31 @@
+{
+  "timestamp": "2026-10-16T11:58:14",
+  "mode": "both",
+  "trials": 100,
+  "warmup": 20,
+  "gc_disabled_during_timing": true,
+  "python": "3.12.3",
+  "platform": "Linux-7.0.0-38-generic-x86_64-with-glibc2.39",
+  "processor": "x86_64",
+  "cpu_count": 8,
+  "summary": {
+    "rsa_only": {
+      "n": 100,
+      "median_ms": 2.0164490000027513,
+      "mean_ms": 2.026284609999607,
+      "stdev_ms": 0.03190865664634238,
+      "p95_ms": 2.0961339999985285,
+      "min_ms": 1.9619720000036978,
+      "max_ms": 2.1561770000033675
+    },
+    "hybrid": {
+      "n": 100,
+      "median_ms": 2.2248579999981644,
+      "mean_ms": 2.237494929999997,
+      "stdev_ms": 0.037020500612815255,
+      "p95_ms": 2.3068489999928943,
+      "min_ms": 2.1581089999926917,
+      "max_ms": 2.4139429999934237
+    }
+  }
+}

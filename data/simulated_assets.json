@@ -1,0 +1,50 @@
+[
+  {
+    "asset_id": "Core Banking Database",
+    "data_sensitivity": 10,
+    "operational_criticality": 10,
+    "justification": "System of record for account balances and transaction histories; top-tier regulated financial data, and downtime halts core business immediately."
+  },
+  {
+    "asset_id": "Customer Payment Gateway",
+    "data_sensitivity": 9,
+    "operational_criticality": 9,
+    "justification": "Live card and payment data in transit, within PCI-DSS scope; revenue-generating and customer-facing, so outage stops transactions in real time."
+  },
+  {
+    "asset_id": "Electronic Health Records System",
+    "data_sensitivity": 10,
+    "operational_criticality": 7,
+    "justification": "Protected health information combining diagnoses, treatment history, and insurance data; directly affects patient care, though most providers retain manual fallback procedures, placing criticality just below the payment gateway."
+  },
+  {
+    "asset_id": "Third-Party SSO / Identity Provider",
+    "data_sensitivity": 5,
+    "operational_criticality": 10,
+    "justification": "Stores comparatively little data itself, but authenticates access to every other system; compromise or outage cascades organisation-wide, so criticality is scored independently of, and higher than, its own data holdings."
+  },
+  {
+    "asset_id": "Cloud Infrastructure Admin Console",
+    "data_sensitivity": 5,
+    "operational_criticality": 9,
+    "justification": "Low data at rest, but is the control plane for every downstream system; a compromise here cascades to the rest of the inventory, so criticality reflects that systemic role rather than its own contents."
+  },
+  {
+    "asset_id": "Employee Email Server",
+    "data_sensitivity": 6,
+    "operational_criticality": 7,
+    "justification": "Carries a routine mix of internal communication, confidential business discussion, and occasional personal data; an extended outage disrupts most business functions, though short-term workarounds exist."
+  },
+  {
+    "asset_id": "Internal HR Portal",
+    "data_sensitivity": 8,
+    "operational_criticality": 4,
+    "justification": "Holds employee personal data including salaries and addresses, but is not a real-time system; short downtime is a workflow inconvenience with manual workarounds available."
+  },
+  {
+    "asset_id": "Public Marketing Site",
+    "data_sensitivity": 2,
+    "operational_criticality": 3,
+    "justification": "Entirely public-facing content with nothing sensitive at rest; a defacement carries reputational impact but no operational dependency for most functions."
+  }
+]

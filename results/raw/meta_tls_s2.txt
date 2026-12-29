@@ -1,0 +1,13 @@
+session: s2
+date utc:   2026-10-18 11:00:22
+date local: 2026-10-18 12:00:22 WAT
+kernel: 7.0.0-38-generic
+openssl: OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)
+cpu: Model name: Intel(R) Core(TM) i7-10510U CPU @ 1.80GHz
+intel_pstate: active
+no_turbo: 0
+governor: powersave
+ac_online: 1 
+uptime:  12:00:22 up 2 days, 3 min,  1 user,  load average: 0.08, 0.09, 0.36
+load before: 0.08 0.09 0.36
+load after: 0.22 0.12 0.37

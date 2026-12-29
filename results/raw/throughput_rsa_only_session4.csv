@@ -1,0 +1,5 @@
+mode,concurrency,duration_target_s,elapsed_actual_s,completed,errors,handshakes_per_sec
+rsa_only,1,10.0,10.0015,1152,0,115.18
+rsa_only,5,10.0,10.0192,1406,0,140.33
+rsa_only,10,10.0,10.038,1189,0,118.45
+rsa_only,20,10.0,10.0906,1194,0,118.33

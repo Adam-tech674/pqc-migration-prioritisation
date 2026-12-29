@@ -1,0 +1,9 @@
+﻿rank,asset_id,risk_score,previous_mode,new_mode,migration_start_utc,migration_end_utc,handshake_time_seconds
+1,Core Banking Database,10.0,rsa_only,hybrid_rsa_kyber,2026-09-23T10:27:48.530953+00:00,2026-09-23T10:27:48.533295+00:00,0.0023249999999999998
+2,Customer Payment Gateway,9.0,rsa_only,hybrid_rsa_kyber,2026-09-23T10:27:48.888266+00:00,2026-09-23T10:27:48.890367+00:00,0.0020880000000000000
+3,Electronic Health Records System,8.5,rsa_only,hybrid_rsa_kyber,2026-09-23T10:27:49.313039+00:00,2026-09-23T10:27:49.315180+00:00,0.0021299999999999999
+4,Third-Party SSO / Identity Provider,7.5,rsa_only,hybrid_rsa_kyber,2026-09-23T10:27:49.841964+00:00,2026-09-23T10:27:49.844019+00:00,0.0020430000000000001
+5,Cloud Infrastructure Admin Console,7.0,rsa_only,hybrid_rsa_kyber,2026-09-23T10:27:50.143945+00:00,2026-09-23T10:27:50.146019+00:00,0.0020620000000000000
+6,Employee Email Server,6.5,rsa_only,hybrid_rsa_kyber,2026-09-23T10:27:50.820360+00:00,2026-09-23T10:27:50.822783+00:00,0.0024109999999999999
+7,Internal HR Portal,6.0,rsa_only,hybrid_rsa_kyber,2026-09-23T10:27:51.871001+00:00,2026-09-23T10:27:51.873144+00:00,0.002131000000000000
+8,Public Marketing Site,2.5,rsa_only,hybrid_rsa_kyber,2026-09-23T10:27:52.525103+00:00,2026-09-23T10:27:52.527215+00:00,0.002100000000000000

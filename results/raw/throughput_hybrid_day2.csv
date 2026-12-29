@@ -1,0 +1,5 @@
+mode,concurrency,duration_target_s,elapsed_actual_s,completed,errors,handshakes_per_sec
+hybrid,1,10.0,10.0173,1686,0,168.31
+hybrid,5,10.0,10.0861,1120,0,111.04
+hybrid,10,10.0,10.2471,961,0,93.78
+hybrid,20,10.0,10.5573,953,0,90.27

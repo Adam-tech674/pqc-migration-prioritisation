@@ -1,0 +1,30 @@
+{
+  "timestamp": "2026-10-16T12:17:48",
+  "mode": "breakdown",
+  "trials": 100,
+  "warmup": 20,
+  "gc_disabled_during_timing": true,
+  "python": "3.12.3",
+  "platform": "Linux-7.0.0-38-generic-x86_64-with-glibc2.39",
+  "processor": "x86_64",
+  "cpu_count": 8,
+  "summary": {
+    "components_median_ms": {
+      "random_32b": 0.0013579999631474493,
+      "rsa_encrypt": 0.6363474999488972,
+      "kem_object_create": 0.013499999909072358,
+      "kem_encap": 0.030642500064459455,
+      "hkdf_client": 0.07294900001397764,
+      "rsa_decrypt": 1.532018500029153,
+      "kem_decap": 0.02915550010129664,
+      "hkdf_server": 0.06928100003733562,
+      "kem_object_free": 0.0010505000318516977
+    },
+    "rsa_handshake_total_median_ms": 2.1620015000962667,
+    "hybrid_handshake_total_median_ms": 2.3837275000460068,
+    "sum_of_components_median_ms": 2.386302500099191,
+    "unaccounted_median_ms": -0.0025750000531843398,
+    "pq_only_components_median_ms": 0.2165785001579934,
+    "measured_overhead_hybrid_minus_rsa_median_ms": 0.22172599994974007
+  }
+}

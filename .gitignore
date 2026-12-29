@@ -1,0 +1,23 @@
+# Python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# Local secrets and generated TLS artefacts
+.env
+*.pem
+*.key
+tls/tls_bench
+
+# Build artefacts
+build/
+dist/
+*.egg-info/
+
+# Editor / OS
+.DS_Store
+.vscode/
+.idea/
