@@ -1,6 +1,6 @@
-# Risk-Based Prioritisation for Hybrid Post-Quantum Cryptography Migration
+# A Risk Based Prioritisation Heuristic and Performance Evaluation of Hybrid RSA and ML-KEM Post Quantum Migration in a Simulated Enterprise Environment
 
-**Approved project title:** *A Risk-Based Prioritization Framework for Hybrid Post-Quantum Cryptography Migration in Enterprise Communication Systems.*
+**Approved project title:** *A Risk Based Prioritisation Heuristic and Performance Evaluation of Hybrid RSA and ML-KEM Post Quantum Migration in a Simulated Enterprise Environment.*
 
 This repository contains the implementation and experimental artefacts for a simulated enterprise environment comparing an RSA-2048 baseline with a hybrid RSA–ML-KEM key-establishment prototype, alongside a risk-based asset prioritisation model.
 
