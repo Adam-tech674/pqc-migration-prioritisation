@@ -1,41 +1,36 @@
 # A Risk Based Prioritisation Heuristic and Performance Evaluation of Hybrid RSA and ML-KEM Post Quantum Migration in a Simulated Enterprise Environment
 
-**Approved project title:** *A Risk Based Prioritisation Heuristic and Performance Evaluation of Hybrid RSA and ML-KEM Post Quantum Migration in a Simulated Enterprise Environment.*
+Adam Yakubu and Hafsa Kabir Ahmad, Department of Computer Science, Faculty of Computing, Bayero University Kano.
 
-This repository contains the implementation and experimental artefacts for a simulated enterprise environment comparing an RSA-2048 baseline with a hybrid RSA–ML-KEM key-establishment prototype, alongside a risk-based asset prioritisation model.
+This repository holds the code, simulated data and raw measurements behind the study. It does two things in a simulated enterprise environment:
 
-> **Research prototype only.** This code is not a production cryptographic protocol and must not be used to protect real systems or data.
+1. Ranks eight simulated assets for post quantum migration with a transparent score based on data sensitivity and operational criticality, and tests how the ranking responds to the weights.
+2. Measures the cost of a hybrid RSA-2048 and ML-KEM-768 key establishment prototype against an RSA only baseline, using in process timing, network latency, throughput, a step by step breakdown, a diagnosis of the throughput ceiling and a supporting TLS 1.3 benchmark.
+
+> **Research prototype only.** The code is not a production cryptographic protocol. It has no authentication, it is not TLS and it must not be used to protect real systems or data.
 
 ## What is included
 
-- `src/` — RSA and hybrid handshake prototypes, client/server simulation, asset ranking, migration logic, and benchmark harness.
-- `data/simulated_assets.json` — simulated enterprise asset inventory.
-- `results/raw/` — recorded experimental measurements and run metadata.
-- `results/figures/` — generated analysis figures.
-- `analyse_results.py`, `analyse_network.py` — analysis of in-process handshake, network latency, and throughput measurements.
-- `tls/` — C source for a supplementary TLS 1.3 key-exchange benchmark.
-- `docker/` — Dockerfiles and Compose configuration for the simulated client/server environment.
-- `docs/lab_notebook.md` — reconstructed experimental log and notes about run conditions.
-
-## Experimental measurements
-
-The project keeps these measurements distinct:
-
-1. **In-process handshake time** — measured by `src/benchmark_harness.py`.
-2. **Network handshake latency** — measured by the client/server simulation.
-3. **Throughput** — completed handshakes per second at configured concurrency.
-4. **Supplementary TLS 1.3 handshake benchmark** — a separate OpenSSL-based comparison of the configured TLS key-exchange groups.
-
-Do not combine these into one metric. The analysis scripts distinguish alternating paired sessions from older sequential sessions and condition-specific diagnostic runs. Read `docs/lab_notebook.md` and the analysis-script comments before interpreting or reproducing results.
+| Path | Contents |
+| --- | --- |
+| `src/` | RSA and hybrid handshake prototypes, client and server, asset ranking, migration sequencer, benchmark harness, throughput ceiling tools |
+| `data/simulated_assets.json` | The eight simulated assets and their ratings |
+| `results/raw/` | Raw measurements and run metadata |
+| `results/figures/` | Figures produced by the analysis scripts |
+| `analyse_results.py`, `analyse_network.py` | Analysis of in process, latency and throughput results |
+| `tls/` | C source and scripts for the supplementary TLS 1.3 benchmark |
+| `tools/freq_monitor.sh` | Records processor clock speed and temperature during a run |
+| `docker/` | Dockerfiles and Compose file for the client and server containers |
+| `docs/lab_notebook.md` | Log of runs, conditions and notes |
 
 ## Requirements
 
-- Python 3.12 is the environment recorded in the lab notebook.
-- Docker and Docker Compose are used for the client/server simulation.
-- The Python dependencies are listed in `requirements.txt`.
-- The supplementary TLS benchmark requires a C compiler and OpenSSL development headers.
+* Python 3.12 (the version recorded in the lab notebook)
+* Docker and Docker Compose (used for the client and server containers)
+* The Python packages in `requirements.txt`
+* For the TLS benchmark only: a C compiler and **OpenSSL 3.5 or later**. Older versions, including the OpenSSL 3.0 that ships with Ubuntu 24.04, do not support ML-KEM, so the hybrid group `X25519MLKEM768` cannot be negotiated with them.
 
-Create and activate a virtual environment from the repository root:
+From the repository root, create and activate the environment:
 
 ```bash
 python3.12 -m venv venv
@@ -44,104 +39,143 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-On Windows, activate with `venv\\Scripts\\activate`.
+On Windows, activate with `venv\Scripts\activate`. The Docker experiments were run on Linux.
 
-## Run the risk model and sensitivity analysis
-
-From the repository root:
+## 1. Risk model and migration order
 
 ```bash
-python src/risk_model.py
-python src/sensitivity_check.py
-python src/weight_sweep_and_random_inventories.py data/simulated_assets.json
+python3 src/risk_model.py
+python3 src/migrate_assets.py --assets data/simulated_assets.json --out results/raw/migration_log.csv
+python3 src/sensitivity_check.py
+python3 src/weight_sweep_and_random_inventories.py data/simulated_assets.json
 ```
 
-The baseline risk model uses equal weights for data sensitivity and operational criticality. The sensitivity scripts explore alternative weights; document the rationale for any selected weights in the research report.
+* `risk_model.py` scores and ranks the assets with equal weights (0.5 and 0.5).
+* `migrate_assets.py` migrates the assets in ranked order. Each migration is one timed hybrid handshake with new key pairs.
+* `sensitivity_check.py` repeats the ranking under five weight splits.
+* `weight_sweep_and_random_inventories.py` varies the sensitivity weight from 0.05 to 0.95 and repeats the comparison on 10,000 random inventories.
 
-## Run the simulated client/server environment
+## 2. Simulated client and server environment
 
-Build and start the containers:
+Save the long Compose command as a short form for the commands below:
 
 ```bash
-docker compose -f docker/docker-compose.yml up --build
+C="docker compose -f docker/docker-compose.yml"
+$C build
+$C up -d server
+docker ps
 ```
 
-In a second terminal, run the relevant client tests using the options exposed by:
+The server listens on port 5000 for RSA only handshakes and port 5001 for hybrid handshakes.
+
+### Network latency and throughput
+
+Each run needs a unique `--tag`. Never reuse a tag, because it would overwrite earlier results.
 
 ```bash
-python src/client_node.py --help
+$C run --rm client python3 client_node.py --test latency --trials 100 --warmup 20 --tag mytag
+$C run --rm client python3 client_node.py --test throughput --mode both --concurrency-levels 1,5,10,20 --duration 10 --tag mytag
 ```
 
-Stop the environment with:
+### In process benchmark
+
+Stop the server first so that it does not compete for processor time. This measures the cryptographic work only, with no network.
 
 ```bash
-docker compose -f docker/docker-compose.yml down
+$C stop server
+python3 src/benchmark_harness.py --mode both --trials 100 --warmup 20 --tag mytag
+python3 src/benchmark_harness.py --mode breakdown --trials 100 --warmup 20 --tag breakdown_mytag
 ```
 
-For in-process handshake benchmarks, inspect the available options with:
+The `breakdown` mode times each step of the hybrid handshake separately.
+
+### Throughput ceiling diagnosis
+
+Run each server in one terminal and the load client in another. Configurations are written as processes by threads, so `4x5` means four client processes with five threads each.
 
 ```bash
-python src/benchmark_harness.py --help
+# server options
+$C run --rm --name null-server server python3 null_server.py
+$C run --rm --name mp-server -e RSA_PORT=5200 -e HYBRID_PORT=5201 -e WORKERS=4 server python3 server_node_mp.py
+
+# load client against the null server (no cryptography)
+$C run --rm client python3 load_client.py --target null --algo hybrid --host null-server --port 5101 --configs 1x1,1x5,1x10,1x20,4x5 --duration 10 --label null_server --tag ceilingtag
+
+# optional: record processor clock and temperature during a run
+./tools/freq_monitor.sh results/raw/freq_ceilingtag.csv
 ```
 
-## Analyse recorded results
-
-From the repository root:
+Stop and remove everything when finished:
 
 ```bash
-python analyse_results.py
-python analyse_network.py
+$C down --remove-orphans
 ```
 
-The scripts write figures to `results/figures/`. Existing raw results are retained as research artefacts; do not overwrite or silently discard runs. The lab notebook explains the recorded sessions and their limitations.
+## 3. Supplementary TLS 1.3 benchmark
 
-## Supplementary TLS benchmark
+This is a separate experiment and not the same protocol as the Python prototype. TLS 1.3 does not use RSA key transport, so it cannot test the RSA plus ML-KEM combiner. It measures what adding ML-KEM-768 costs in a standard stack, using `X25519`, `X25519MLKEM768` and `MLKEM768`.
 
-The TLS benchmark is separate from the Python hybrid RSA–ML-KEM prototype. It uses OpenSSL TLS 1.3 key-exchange groups (for example, `X25519` and `X25519MLKEM768`) and should be reported as a supplementary experiment, not as the same protocol or measurement.
-
-The private key and certificate are intentionally not stored in this repository. Generate local test credentials and compile the benchmark before running it:
+Build OpenSSL 3.5 or later into a private folder, then compile the benchmark against it. The commands below assume it is installed in `$HOME/openssl35`.
 
 ```bash
-openssl req -x509 -newkey rsa:2048 -keyout tls/key.pem -out tls/cert.pem \\
-  -nodes -days 365 -subj "/CN=localhost"
-gcc tls/tls_bench.c -o tls/tls_bench -lssl -lcrypto
+P="$HOME/openssl35"
+gcc -O2 -Wall -o tls/tls_bench tls/tls_bench.c -I$P/include -L$P/lib -Wl,-rpath,$P/lib -lssl -lcrypto
+$P/bin/openssl req -x509 -newkey rsa:2048 -keyout tls/key.pem -out tls/cert.pem -nodes -days 365 -subj "/CN=localhost"
 ```
 
-Then follow the usage shown by:
+Check that it works, then run a full session. The arguments are certificate, key, trials, warmup, output file and the groups to compare.
 
 ```bash
-./tls/tls_bench
+./tls/tls_bench tls/cert.pem tls/key.pem 20 5 results/raw/tls_check.csv X25519 X25519MLKEM768 MLKEM768
+./tls/run_tls_session.sh s1
 ```
 
-The local `tls/key.pem`, `tls/cert.pem`, and compiled `tls/tls_bench` are ignored by Git.
+`run_tls_session.sh` records the machine conditions and then runs the benchmark three times with 1,000 trials each. It refuses to reuse a session label. Set `OPENSSL_PREFIX` if OpenSSL 3.5 is installed somewhere other than `$HOME/openssl35`.
 
-## Security and limitations
+The key and certificate are test credentials generated locally and are not stored in this repository. `tls/key.pem`, `tls/cert.pem` and the compiled `tls/tls_bench` are ignored by Git.
 
-- The RSA and hybrid exchanges are research simulations, not a standardized or production-ready TLS implementation.
-- The hybrid key-combination construction and its security assumptions require careful review and precise citation before making security claims.
-- The network server is a simulated threaded implementation; its concurrency and throughput results should be interpreted within that design.
-- Use only simulated data. Never commit private keys, credentials, real inventories, personal data, or institutionally restricted material.
-- Raw measurements are environment-specific and should be reported with the recorded run conditions and methodological limitations.
+## 4. Analyse the recorded results
 
-## Reproducibility
+```bash
+python3 analyse_results.py
+python3 analyse_network.py
+python3 src/paired_tests.py
+python3 src/tls_paired_tests.py
+```
 
-Preserve the raw CSV files and metadata. Record the software versions, host conditions, command-line arguments, and session tags for any new run. Do not present an isolated run as a general performance claim.
+Figures are written to `results/figures/`. Keep the raw CSV files and metadata exactly as recorded. Do not overwrite or silently remove runs.
 
-## Licensing
+## Reading the results correctly
 
-No open-source licence is included. Add one only after confirming that you have permission to license the code and any material owned by your institution or collaborators.
+* In process time, network latency, throughput and the TLS benchmark measure different things. Do not combine them into one number.
+* Compare hybrid to RSA only as a ratio within the same method. Absolute times depend on the machine on the day.
+* The three confirmatory runs (Confirmation A, B and C) were taken on separate days. The pilot runs, the superseded first null server runs and the other supplementary runs are kept and labelled in `docs/lab_notebook.md` and Appendix A of the project report.
+* A routine system update between Confirmation A and Confirmation B changed the kernel, Docker and other packages, so absolute times should not be compared across it.
+
+## Limitations
+
+* The key exchange is an unauthenticated demonstration. It has no signatures or transcript binding, it is not TLS, and its OAEP padding uses the PyCryptodome default hash (SHA-1).
+* The security benefit of the hybrid design is a conditional argument and was not measured or audited.
+* The eight assets and their ratings are simulated and were assigned by the author.
+* All measurements came from one laptop with one container network, so they say nothing about wide area networks or other hardware.
+* The server is a simple threaded Python server. Throughput figures describe that design and not a limit of RSA or ML-KEM.
+
+Use simulated data only. Never commit private keys, credentials, real inventories, personal data or restricted material.
 
 ## Research Documentation
 
 The reviewed research chapters are available in [`docs/chapters/`](docs/chapters/).
 
-The directory contains:
+The directory contains Chapters 1–5, together with the references and appendix.
 
-- Chapter 1 — Introduction
-- Chapter 2 — Literature Review
-- Chapter 3 — Methodology and System Design
-- Chapter 4 — Results and Discussion
-- Chapter 5 — Summary, Conclusion and Recommendations
-- References and Appendix
+## Licence
 
-The documents are maintained in Microsoft Word (`.docx`) format.
+Licence to be added after confirming permission with the university. The intended licences are MIT for the code and CC BY 4.0 for the data.
+
+## How to cite
+
+Please cite the paper once it is available, and the archived release of this repository: DOI to be added after the Zenodo release.
+
+## Contact
+
+Adam Yakubu, adamyakubu4271@gmail.com
