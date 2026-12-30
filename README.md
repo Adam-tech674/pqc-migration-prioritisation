@@ -173,9 +173,18 @@ The directory contains Chapters 1–5, together with the references and appendix
 - Source code is licensed under the MIT License. See [LICENSE](LICENSE).
 - The simulated dataset `data/simulated_assets.json` is licensed under CC BY 4.0. See [DATA-LICENSE](DATA-LICENSE).
 - Research chapters and other written materials remain the copyright of their authors unless a separate licence is stated.
-## How to cite
 
-Please cite the paper once it is available, and the archived release of this repository: DOI to be added after the Zenodo release.
+## How to Cite
+
+If you use this software or its simulated dataset, please cite the research project as follows:
+
+Yakubu, A., & Ahmad, H. K. (2026). *A Risk Based Prioritisation Heuristic and Performance Evaluation of Hybrid RSA and ML-KEM Post Quantum Migration in a Simulated Enterprise Environment* (Version 1.0.0) [Computer software]. GitHub. https://github.com/Adam-tech674/pqc-migration-prioritisation
+
+**Release:** v1.0.0 (30 December 2026).
+
+A DOI has not yet been assigned. An archived DOI citation will be added when the authors approve depositing the release in an archival repository.
+
+This citation refers to the software release, not to a formally published research paper. The paper citation will be added when publication details are confirmed.
 
 ## Contact
 
