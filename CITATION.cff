@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software or its data, please cite it as below."
+title: "A Risk Based Prioritisation Heuristic and Performance Evaluation of Hybrid RSA and ML-KEM Post Quantum Migration in a Simulated Enterprise Environment"
+authors:
+  - family-names: Yakubu
+    given-names: Adam
+  - family-names: Ahmad
+    given-names: Hafsa Kabir
+type: software
