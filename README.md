@@ -170,8 +170,9 @@ The directory contains Chapters 1–5, together with the references and appendix
 
 ## Licence
 
-Licence to be added after confirming permission with the university. The intended licences are MIT for the code and CC BY 4.0 for the data.
-
+- Source code is licensed under the MIT License. See [LICENSE](LICENSE).
+- The simulated dataset `data/simulated_assets.json` is licensed under CC BY 4.0. See [DATA-LICENSE](DATA-LICENSE).
+- Research chapters and other written materials remain the copyright of their authors unless a separate licence is stated.
 ## How to cite
 
 Please cite the paper once it is available, and the archived release of this repository: DOI to be added after the Zenodo release.
