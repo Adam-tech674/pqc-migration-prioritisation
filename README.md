@@ -130,3 +130,18 @@ Preserve the raw CSV files and metadata. Record the software versions, host cond
 ## Licensing
 
 No open-source licence is included. Add one only after confirming that you have permission to license the code and any material owned by your institution or collaborators.
+
+## Research Documentation
+
+The reviewed research chapters are available in [`docs/chapters/`](docs/chapters/).
+
+The directory contains:
+
+- Chapter 1 — Introduction
+- Chapter 2 — Literature Review
+- Chapter 3 — Methodology and System Design
+- Chapter 4 — Results and Discussion
+- Chapter 5 — Summary, Conclusion and Recommendations
+- References and Appendix
+
+The documents are maintained in Microsoft Word (`.docx`) format.
